@@ -1,4 +1,3 @@
-import torch
 import jax.numpy as jnp
 
 from s2_utilities.data_loader import load_hole_data

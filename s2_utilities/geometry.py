@@ -1,4 +1,3 @@
-import torch
 import jax.numpy as jnp
 
 

@@ -16,63 +16,38 @@ def gauss_pdf_2d(delta_r, delta_t, sigma_r, sigma_t):
     )
 
 
+def holes_to_likelihood(x_true, y_true, x_pred, y_pred, theta, sigma_r, sigma_t):
+    x_diff = x_pred - x_true
+    y_diff = y_pred - y_true
+    rad_diff, tang_diff = rotate_axis(x_diff, y_diff, theta)
+
+    likelihood = gauss_pdf_2d(rad_diff, tang_diff, sigma_r, sigma_t)
+    return likelihood
+
+
 class Likelihood:
     def __init__(self):
         """
         Load in the true hole positions and corresponding section numbers.
-        Compute the number of holes per section.s
+        Compute the number of holes per section.
         """
         self.x_true, self.y_true, self.indices, self.sections = load_hole_data()
 
-    def anisotropic_nll(
-        self,
-        N,
-        r,
-        sigma_r,
-        sigma_t,
-        x00,
-        x01,
-        x02,
-        x03,
-        x04,
-        x05,
-        x06,
-        x07,
-        y00,
-        y01,
-        y02,
-        y03,
-        y04,
-        y05,
-        y06,
-        y07,
-        alpha0,
-        alpha1,
-        alpha2,
-        alpha3,
-        alpha4,
-        alpha5,
-        alpha6,
-        alpha7,
-    ):
-        x_vals = jnp.array([x00, x01, x02, x03, x04, x05, x06, x07])
-        y_vals = jnp.array([y00, y01, y02, y03, y04, y05, y06, y07])
-        alpha_vals = jnp.array(
-            [alpha0, alpha1, alpha2, alpha3, alpha4, alpha5, alpha6, alpha7]
-        )
-
-        x0 = x_vals[self.sections]
-        y0 = y_vals[self.sections]
+    def hole_positions(self, N, r, x0_vals, y0_vals, alpha_vals):
+        x0 = x0_vals[self.sections]
+        y0 = y0_vals[self.sections]
         alpha = alpha_vals[self.sections]
 
         theta = compute_theta(self.indices, N, alpha)
         x_pos, y_pos = compute_hole_pos(r, x0, y0, theta)
+        return x_pos, y_pos, theta
 
-        x_diff = x_pos - self.x_true
-        y_diff = y_pos - self.y_true
-        rad_diff, tang_diff = rotate_axis(x_diff, y_diff, theta)
+    def anisotropic_nll(self, N, r, sigma_r, sigma_t, x0_vals, y0_vals, alpha_vals):
+        x_pred, y_pred, theta = self.hole_positions(N, r, x0_vals, y0_vals, alpha_vals)
 
-        likelihoods = gauss_pdf_2d(rad_diff, tang_diff, sigma_r, sigma_t)
+        likelihoods = holes_to_likelihood(
+            self.x_true, self.y_true, x_pred, y_pred, theta, sigma_r, sigma_t
+        )
+
         log_likelihoods = jnp.log(likelihoods)
-
         return -jnp.sum(log_likelihoods)

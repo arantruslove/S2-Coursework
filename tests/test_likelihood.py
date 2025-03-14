@@ -13,7 +13,16 @@ likelihood = Likelihood()
 
 
 def log_likelihood(*args):
-    return -likelihood.anisotropic_nll(*args)
+    N = args[0]
+    r = args[1]
+    sigma_r = args[2]
+    sigma_t = args[3]
+    x0_vals = jnp.array(args[4:12])
+    y0_vals = jnp.array(args[12:20])
+    alpha_vals = jnp.array(args[20:])
+    return -likelihood.anisotropic_nll(
+        N, r, sigma_r, sigma_t, x0_vals, y0_vals, alpha_vals
+    )
 
 
 def finite_diff_grad(fn, *args, index=0, epsilon=1e-5):
@@ -30,7 +39,7 @@ def finite_diff_grad(fn, *args, index=0, epsilon=1e-5):
 def finite_diff_all(fn, *args, epsilon=1e-5):
     derivs = []
     for i in range(len(args)):
-        deriv = finite_diff_grad(fn, *args, index=i)
+        deriv = finite_diff_grad(fn, *args, index=i, epsilon=epsilon)
         derivs.append(deriv)
     return jnp.array(derivs)
 

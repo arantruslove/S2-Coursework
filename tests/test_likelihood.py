@@ -5,11 +5,11 @@ import pandas as pd
 from copy import deepcopy
 
 
-from s2_utilities.likelihood import Likelihood
+from s2_utilities.model import Model
 
 jax.config.update("jax_enable_x64", True)
 
-likelihood = Likelihood()
+model = Model()
 
 
 def log_likelihood(*args):
@@ -20,9 +20,7 @@ def log_likelihood(*args):
     x0_vals = jnp.array(args[4:12])
     y0_vals = jnp.array(args[12:20])
     alpha_vals = jnp.array(args[20:])
-    return -likelihood.anisotropic_nll(
-        N, r, sigma_r, sigma_t, x0_vals, y0_vals, alpha_vals
-    )
+    return -model.anisotropic_nll(N, r, sigma_r, sigma_t, x0_vals, y0_vals, alpha_vals)
 
 
 def finite_diff_grad(fn, *args, index=0, epsilon=1e-5):

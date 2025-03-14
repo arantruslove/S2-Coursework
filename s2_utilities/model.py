@@ -25,7 +25,7 @@ def holes_to_likelihood(x_true, y_true, x_pred, y_pred, theta, sigma_r, sigma_t)
     return likelihood
 
 
-class Likelihood:
+class Model:
     def __init__(self):
         """
         Load in the true hole positions and corresponding section numbers.
@@ -51,3 +51,6 @@ class Likelihood:
 
         log_likelihoods = jnp.log(likelihoods)
         return -jnp.sum(log_likelihoods)
+
+    def isotropic_nll(self, N, r, sigma, x0_vals, y0_vals, alpha_vals):
+        return self.anisotropic_nll(N, r, sigma, sigma, x0_vals, y0_vals, alpha_vals)

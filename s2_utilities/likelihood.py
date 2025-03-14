@@ -16,31 +16,6 @@ def gauss_pdf_2d(delta_r, delta_t, sigma_r, sigma_t):
     )
 
 
-def hole_to_likelihood(true_hole, predicted_hole, theta, sigma_r, sigma_t):
-    # Computing x, y diffs
-    x_y_diff = true_hole - predicted_hole
-
-    # Converting x, y diffs to radial and tangential components
-    rad_diff, tang_diff = rotate_axis(x_y_diff, theta)
-
-    # Computing the likelihoods of the entries
-    likelihood_val = gauss_pdf_2d(rad_diff, tang_diff, sigma_r, sigma_t)
-
-    # Return the product of all the likelihood values
-    return likelihood_val
-
-
-def params_to_likelihood(true_hole, i, N, r, sigma_r, sigma_t, x0, y0, alpha):
-    theta = compute_theta(i, N, alpha)
-    predicted_hole = compute_hole_pos(r, x0, y0, theta)
-
-    likelihood_val = hole_to_likelihood(
-        true_hole, predicted_hole, theta, sigma_r, sigma_t
-    )
-
-    return likelihood_val
-
-
 class Likelihood:
     def __init__(self):
         """

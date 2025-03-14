@@ -16,5 +16,4 @@ def load_hole_data():
     indices = jnp.arange(1, len(x) + 1)
 
     # Combining into a single list of pairs of coordinates
-    holes = jnp.stack((x, y, indices, sections), axis=1)
-    return holes
+    return x, y, indices, sections

@@ -22,11 +22,7 @@ class Likelihood:
         Load in the true hole positions and corresponding section numbers.
         Compute the number of holes per section.s
         """
-        self.true_hole_data = load_hole_data()
-        self.x_true = self.true_hole_data[:, 0]
-        self.y_true = self.true_hole_data[:, 1]
-        self.indices = self.true_hole_data[:, 2].astype(jnp.int32)
-        self.sections = self.true_hole_data[:, 3].astype(jnp.int32)
+        self.x_true, self.y_true, self.indices, self.sections = load_hole_data()
 
     def anisotropic_nll(
         self,

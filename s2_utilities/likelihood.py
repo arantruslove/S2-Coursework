@@ -53,7 +53,42 @@ class Likelihood:
         self.indices = self.true_hole_data[:, 2].astype(jnp.int32)
         self.sections = self.true_hole_data[:, 3].astype(jnp.int32)
 
-    def anisotropic_nll(self, N, r, sigma_r, sigma_t, x_vals, y_vals, alpha_vals):
+    def anisotropic_nll(
+        self,
+        N,
+        r,
+        sigma_r,
+        sigma_t,
+        x00,
+        x01,
+        x02,
+        x03,
+        x04,
+        x05,
+        x06,
+        x07,
+        y00,
+        y01,
+        y02,
+        y03,
+        y04,
+        y05,
+        y06,
+        y07,
+        alpha0,
+        alpha1,
+        alpha2,
+        alpha3,
+        alpha4,
+        alpha5,
+        alpha6,
+        alpha7,
+    ):
+        x_vals = jnp.array([x00, x01, x02, x03, x04, x05, x06, x07])
+        y_vals = jnp.array([y00, y01, y02, y03, y04, y05, y06, y07])
+        alpha_vals = jnp.array(
+            [alpha0, alpha1, alpha2, alpha3, alpha4, alpha5, alpha6, alpha7]
+        )
 
         x0 = x_vals[self.sections]
         y0 = y_vals[self.sections]

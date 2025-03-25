@@ -1,7 +1,6 @@
+import pytest
 import jax
 import jax.numpy as jnp
-import matplotlib.pyplot as plt
-import pandas as pd
 from copy import deepcopy
 
 from s2_utilities.model import Model
@@ -49,17 +48,39 @@ def finite_diff_all(fn, *args, epsilon=1e-5):
     return jnp.array(derivs)
 
 
-# Input constants
-N = 355.0
-r = 78.0
-sigma_r = 10.0
-sigma_t = 10.0
-x_vals = jnp.array([80.0] * 8)
-y_vals = jnp.array([100.0] * 8)
-alpha_vals = jnp.array([-2.0] * 8)
-
-
-def test_log_likelihood():
+@pytest.mark.parametrize(
+    "N, r, sigma_r, sigma_t, x_vals, y_vals, alpha_vals",
+    [
+        (
+            300.0,
+            70.0,
+            10.0,
+            11.0,
+            jnp.array([60.0] * 8),
+            jnp.array([100.0] * 8),
+            jnp.array([-2.0] * 8),
+        ),
+        (
+            200.0,
+            60.0,
+            9.0,
+            8.0,
+            jnp.array([50.0] * 8),
+            jnp.array([110.0] * 8),
+            jnp.array([-1.5] * 8),
+        ),
+        (
+            100.0,
+            50.0,
+            6.0,
+            7.0,
+            jnp.array([40.0] * 8),
+            jnp.array([130.0] * 8),
+            jnp.array([-3.0] * 8),
+        ),
+    ],
+)
+def test_log_likelihood(N, r, sigma_r, sigma_t, x_vals, y_vals, alpha_vals):
     """Test the log likelihood numerical derivatives match the autograd derivatives."""
     # Finite difference
     num_derivs = finite_diff_all(

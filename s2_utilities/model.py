@@ -33,14 +33,17 @@ class Model:
         """
         self.x_true, self.y_true, self.indices, self.sections = load_hole_data()
 
+    def hole_position(self, i, N, r, x0, y0, alpha):
+        theta = compute_theta(i, N, alpha)
+        x_pos, y_pos = compute_hole_pos(r, x0, y0, theta)
+        return x_pos, y_pos, theta
+
     def hole_positions(self, N, r, x0_vals, y0_vals, alpha_vals):
         x0 = x0_vals[self.sections]
         y0 = y0_vals[self.sections]
         alpha = alpha_vals[self.sections]
 
-        theta = compute_theta(self.indices, N, alpha)
-        x_pos, y_pos = compute_hole_pos(r, x0, y0, theta)
-        return x_pos, y_pos, theta
+        return self.hole_position(self.indices, N, r, x0, y0, alpha)
 
     def anisotropic_nll(self, N, r, sigma_r, sigma_t, x0_vals, y0_vals, alpha_vals):
         x_pred, y_pred, theta = self.hole_positions(N, r, x0_vals, y0_vals, alpha_vals)

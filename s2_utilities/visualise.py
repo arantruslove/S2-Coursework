@@ -1,4 +1,6 @@
 import numpy as np
+import arviz as az
+import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 import matplotlib.lines as mlines
@@ -78,3 +80,86 @@ def plot_holes(
     )
 
     plt.show()
+
+
+def mcmc_summary(mcmc):
+    """
+    Summarize and display metrics associated with the MCMC. Includes median, confidence
+    intervals, number of effective points, and the GR statistic.
+    """
+    # Analyse with arviz
+    idata = az.from_numpyro(mcmc)
+    summary_68 = az.summary(idata, hdi_prob=0.68, stat_focus="median")
+    summary_95 = az.summary(idata, hdi_prob=0.95, stat_focus="median")
+
+    # Calculate percentile difference from median
+    summary_68["eti_16%"] = summary_68["eti_16%"] - summary_68["median"]
+    summary_68["eti_84%"] = summary_68["eti_84%"] - summary_68["median"]
+    summary_95["eti_2.5%"] = summary_95["eti_2.5%"] - summary_95["median"]
+    summary_95["eti_97.5%"] = summary_95["eti_97.5%"] - summary_95["median"]
+
+    # Concatenate statistics
+    summary = pd.concat([summary_68, summary_95[["eti_2.5%", "eti_97.5%"]]], axis=1)
+
+    # Convert from rad to deg
+    n_sections = idata.posterior["x0_vals"].shape[2]
+    alpha_rows = [f"alpha_vals[{i}]" for i in range(n_sections)]
+    unit_cols = ["median", "eti_16%", "eti_84%", "eti_2.5%", "eti_97.5%"]
+    summary.loc[alpha_rows, unit_cols] = np.degrees(summary.loc[alpha_rows, unit_cols])
+
+    # Reorder and display
+    top_params = ["r", "N", "sigma_r", "sigma_t"]
+    if "sigma" in idata.posterior.data_vars:
+        top_params = ["r", "N", "sigma"]
+
+    top_rows = summary.loc[top_params]
+    remaining = summary.drop(top_params)
+    summary_reordered = pd.concat([top_rows, remaining])
+    summary_reordered = summary_reordered[
+        [
+            "median",
+            "eti_16%",
+            "eti_84%",
+            "eti_2.5%",
+            "eti_97.5%",
+            "ess_median",
+            "r_hat",
+        ]
+    ].round(3)
+
+    print(summary_reordered)
+
+
+def trace_plots(mcmc):
+    """Present trace plots of all of parameters in the mcmc samples."""
+    idata = az.from_numpyro(mcmc)
+
+    # Plot intrinsic parameters
+    az.plot_trace(idata, var_names=["N"], compact=False)
+    az.plot_trace(idata, var_names=["r"], compact=False)
+
+    if "sigma" in idata.posterior.data_vars:
+        az.plot_trace(idata, var_names=["sigma"], compact=False)
+    else:
+        az.plot_trace(idata, var_names=["sigma_r"], compact=False)
+        az.plot_trace(idata, var_names=["sigma_t"], compact=False)
+
+    # Plot extrinsic parameters
+    n_sections = idata.posterior["x0_vals"].shape[2]
+    for i in range(n_sections):
+        az.plot_trace(
+            idata, var_names=["x0_vals"], coords={"x0_vals_dim_0": [i]}, compact=False
+        )
+
+    for i in range(n_sections):
+        az.plot_trace(
+            idata, var_names=["y0_vals"], coords={"y0_vals_dim_0": [i]}, compact=False
+        )
+
+    for i in range(n_sections):
+        az.plot_trace(
+            idata,
+            var_names=["alpha_vals"],
+            coords={"alpha_vals_dim_0": [i]},
+            compact=False,
+        )

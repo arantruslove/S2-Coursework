@@ -4,6 +4,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 import matplotlib.lines as mlines
+import seaborn as sns
 
 
 def plot_holes(
@@ -163,3 +164,18 @@ def trace_plots(mcmc):
             coords={"alpha_vals_dim_0": [i]},
             compact=False,
         )
+
+
+def plot_kde(x_samples, y_samples, x_true, y_true, ax=None, title=None, cmap="Blues"):
+    """Plot a KDE along with the true x and y position on a given Axes (optional)."""
+    if ax is None:
+        ax = plt.gca()  # Use current Axes if none provided
+
+    sns.kdeplot(x=x_samples, y=y_samples, fill=True, cmap=cmap, bw_adjust=0.9, ax=ax)
+    ax.scatter(x_true, y_true, s=150, marker="x", color="black", label="Measured Hole")
+    ax.set_xlabel("X (mm)", fontsize=16)
+    ax.set_ylabel("Y (mm)", fontsize=16)
+    ax.tick_params(labelsize=14)
+    if title:
+        ax.set_title(title, fontsize=16)
+    ax.set_aspect("equal", adjustable="box")

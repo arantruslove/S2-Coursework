@@ -11,7 +11,7 @@ def plot_holes(
     x_true, y_true, sections, x_pred1=None, y_pred1=None, x_pred2=None, y_pred2=None
 ):
     """Plot the positions of the holes with a different colour for each section and a legend."""
-    plt.figure(figsize=(12, 4), dpi=150)  # Width, height in inches
+    plt.figure(figsize=(10, 4), dpi=300)  # Width, height in inches
 
     cmap = plt.get_cmap("tab10")
     cmap = {i: cmap(i) for i in range(8)}
@@ -28,17 +28,17 @@ def plot_holes(
     if (x_pred2 is not None) and (y_pred2 is not None):
         plt.scatter(x_pred2, y_pred2, color="black", marker="x", s=40, linewidths=0.6)
 
-    plt.xlabel("X Coordinate", fontsize=12)
-    plt.ylabel("Y Coordinate", fontsize=12)
-    plt.xticks(fontsize=10)
-    plt.yticks(fontsize=10)
+    plt.xlabel("Distance (mm)", fontsize=14)
+    plt.ylabel("Distance (mm)", fontsize=14)
+    plt.xticks(fontsize=12)
+    plt.yticks(fontsize=12)
     plt.grid(True, linestyle="--", alpha=0.6)
     plt.gca().set_aspect("equal", adjustable="box")
 
     # Create legend handles
     # Section handles
     section_handles = [
-        mpatches.Patch(color=cmap[i], label=f"Section {i+1}")
+        mpatches.Patch(color=cmap[i], label=f"S{i}")
         for i in sorted(np.unique(np.array(sections)))
     ]
 
@@ -78,6 +78,7 @@ def plot_holes(
         bbox_to_anchor=(1.03, 1.0),
         loc="upper left",
         borderaxespad=0.0,
+        fontsize=12,
     )
 
     plt.show()

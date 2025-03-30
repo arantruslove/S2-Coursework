@@ -53,7 +53,7 @@ def plot_holes(
                 markeredgecolor="grey",
                 marker=".",
                 markersize=12,
-                label="Anisotropic",
+                label="Rad/Tan",
             )
         )
     if (x_pred2 is not None) and (y_pred2 is not None):
@@ -174,8 +174,8 @@ def plot_kde(x_samples, y_samples, x_true, y_true, ax=None, title=None, cmap="Bl
 
     sns.kdeplot(x=x_samples, y=y_samples, fill=True, cmap=cmap, bw_adjust=0.9, ax=ax)
     ax.scatter(x_true, y_true, s=150, marker="x", color="black", label="Measured Hole")
-    ax.set_xlabel("X (mm)", fontsize=16)
-    ax.set_ylabel("Y (mm)", fontsize=16)
+    ax.set_xlabel("Distance (mm)", fontsize=16)
+    ax.set_ylabel("Distance (mm)", fontsize=16)
     ax.tick_params(labelsize=14)
     if title:
         ax.set_title(title, fontsize=16)

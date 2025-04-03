@@ -5,7 +5,18 @@ from s2_utilities import data
 
 
 def load_hole_data():
-    """Loads the hole positions from CSV inside the package."""
+    """
+    Load hole position data from a CSV file included in the package.
+
+    Reads X and Y coordinates, section IDs, and assigns a 1-based index to each hole.
+
+    Returns:
+        tuple: A tuple containing:
+            - x (jnp.ndarray): Array of x-coordinates.
+            - y (jnp.ndarray): Array of y-coordinates.
+            - indices (jnp.ndarray): Array of hole indices (1-based).
+            - sections (jnp.ndarray): Array of section IDs for each hole.
+    """
     with resources.files(data).joinpath("1-Fragment_C_Hole_Measurements.csv").open(
         "r"
     ) as f:

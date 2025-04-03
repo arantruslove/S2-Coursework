@@ -103,7 +103,7 @@ class Model:
 
         return self.hole_position(self.indices, N, r, x0, y0, alpha)
 
-    def anisotropic_nll(self, N, r, sigma_r, sigma_t, x0_vals, y0_vals, alpha_vals):
+    def rad_tan_nll(self, N, r, sigma_r, sigma_t, x0_vals, y0_vals, alpha_vals):
         """
         Compute the negative log-likelihood under the radial/tangential model.
 
@@ -144,4 +144,4 @@ class Model:
         Returns:
             float: Total negative log-likelihood.
         """
-        return self.anisotropic_nll(N, r, sigma, sigma, x0_vals, y0_vals, alpha_vals)
+        return self.rad_tan_nll(N, r, sigma, sigma, x0_vals, y0_vals, alpha_vals)

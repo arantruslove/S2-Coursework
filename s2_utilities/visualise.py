@@ -20,7 +20,7 @@ def plot_holes(
     # Measured points
     plt.scatter(x_true, y_true, c=colours, marker=".", s=90)
 
-    # Anisotropic
+    # Rdaial/tangential
     if (x_pred1 is not None) and (y_pred1 is not None):
         plt.scatter(x_pred1, y_pred1, color="white", marker=".", s=25, linewidths=0.75)
 

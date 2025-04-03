@@ -20,7 +20,7 @@ def log_likelihood(*args):
     x0_vals = jnp.array(args[4:12])
     y0_vals = jnp.array(args[12:20])
     alpha_vals = jnp.array(args[20:])
-    return -model.anisotropic_nll(N, r, sigma_r, sigma_t, x0_vals, y0_vals, alpha_vals)
+    return -model.rad_tan_nll(N, r, sigma_r, sigma_t, x0_vals, y0_vals, alpha_vals)
 
 
 def finite_diff_grad(fn, *args, index=0, epsilon=1e-5):
